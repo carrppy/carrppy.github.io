@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APCS o711 裝飲料計算器</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; font-size: 1.5em; text-align: center; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        button:hover { background-color: #0056b3; }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            white-space: pre-line;
+        }
+        .hint { font-size: 0.85em; color: #666; margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>APCS o711 裝飲料計算器</h1>
+    
+    <div class="input-group">
+        <label for="n">倒入次數 (n):</label>
+        <input type="number" id="n" value="3" min="1" max="10">
+    </div>
+
+    <div class="input-group">
+        <label>杯子規格 (w1, w2, h1, h2):</label>
+        <div style="display: flex; gap: 5px;">
+            <input type="number" id="w1" placeholder="w1" title="下方底寬">
+            <input type="number" id="w2" placeholder="w2" title="上方底寬">
+            <input type="number" id="h1" placeholder="h1" title="下方高度">
+            <input type="number" id="h2" placeholder="h2" title="上方高度">
+        </div>
+        <p class="hint">w1, w2 分別為下、上層底面積邊長；h1, h2 為高度。</p>
+    </div>
+
+    <div class="input-group">
+        <label for="volumes">每次倒水的容量 (以空格分隔):</label>
+        <input type="text" id="volumes" placeholder="例如: 50 100 30">
+    </div>
+
+    <button onclick="calculateMaxIncrement()">計算最大水位變化量</button>
+
+    <div id="result">請輸入數值後點擊計算。</div>
+</div>
+
+<script>
+function calculateMaxIncrement() {
+    const n = parseInt(document.getElementById('n').value);
+    const w1 = parseInt(document.getElementById('w1').value);
+    const w2 = parseInt(document.getElementById('w2').value);
+    const h1 = parseInt(document.getElementById('h1').value);
+    const h2 = parseInt(document.getElementById('h2').value);
+    const volumesInput = document.getElementById('volumes').value.trim();
+    const vList = volumesInput.split(/\s+/).map(Number);
+
+    if (isNaN(w1) || isNaN(w2) || isNaN(h1) || isNaN(h2) || vList.length < n) {
+        document.getElementById('result').innerText = "請填寫所有欄位，並確保容量數量與 n 一致。";
+        return;
+    }
+
+    const area1 = w1 * w1;
+    const area2 = w2 * w2;
+    const maxV1 = area1 * h1;
+    const maxV2 = area2 * h2;
+    const totalMaxV = maxV1 + maxV2;
+
+    let currentV = 0;
+    let currentH = 0;
+    let maxIncrement = 0;
+    let logs = "計算過程：\n";
+
+    for (let i = 0; i < n; i++) {
+        let v = vList[i];
+        let prevH = currentH;
+        
+        // 更新當前總容量，不超過杯子總體積
+        currentV = Math.min(currentV + v, totalMaxV);
+
+        // 根據總容量計算目前水位高度
+        if (currentV <= maxV1) {
+            currentH = currentV / area1;
+        } else {
+            currentH = h1 + (currentV - maxV1) / area2;
+        }
+
+        let increment = currentH - prevH;
+        if (increment > maxIncrement) {
+            maxIncrement = increment;
+        }
+        logs += `第 ${i+1} 次: 倒 ${v}, 水位 ${prevH} -> ${currentH} (上升 ${increment})\n`;
+    }
+
+    document.getElementById('result').innerText = `${logs}\n最終結果：最大水位上升量為 ${maxIncrement} cm`;
+}
+</script>
+
+</body>
+</html>
